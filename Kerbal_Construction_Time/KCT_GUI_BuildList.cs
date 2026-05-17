@@ -994,11 +994,11 @@ namespace KerbalConstructionTime
                     }
 
                     // Can move up if item above is not a parent.
-                    List<string> parentList = KerbalConstructionTimeData.techNameToParents[t.techID];
+                    List<string> parentList = KerbalConstructionTimeData.GetTechParents(t.techID);
                     bool canMoveUp = i > 0 && (parentList == null || !parentList.Contains(techList[i - 1].techID));
 
                     // Can move down if item below is not a child.
-                    List<string> nextParentList = i < techList.Count - 1 ? KerbalConstructionTimeData.techNameToParents[techList[i + 1].techID] : null;
+                    List<string> nextParentList = i < techList.Count - 1 ? KerbalConstructionTimeData.GetTechParents(techList[i + 1].techID) : null;
                     bool canMoveDown = nextParentList == null || !nextParentList.Contains(t.techID);
 
                     if (i > 0 && t.BuildRate != techList[0].BuildRate)
@@ -1041,7 +1041,7 @@ namespace KerbalConstructionTime
                                 int newLocation = i + 1;
                                 while (newLocation < techList.Count)
                                 {
-                                    nextParentList = KerbalConstructionTimeData.techNameToParents[techList[newLocation].techID];
+                                    nextParentList = KerbalConstructionTimeData.GetTechParents(techList[newLocation].techID);
                                     if (nextParentList != null && nextParentList.Contains(t.techID))
                                         break;
                                     ++newLocation;
@@ -1257,15 +1257,18 @@ namespace KerbalConstructionTime
                 // cancel children
                 for (int i = 0; i < KCT_GameStates.TechList.Count; i++)
                 {
-                    List<string> parentList = KerbalConstructionTimeData.techNameToParents[KCT_GameStates.TechList[i].techID];
-                    string anyToUnlock = KerbalConstructionTimeData.techNameToAnyToUnlock[KCT_GameStates.TechList[i].techID];
+                    List<string> parentList = KerbalConstructionTimeData.GetTechParents(KCT_GameStates.TechList[i].techID);
+                    bool anyToUnlock = KerbalConstructionTimeData.GetTechAnyToUnlock(KCT_GameStates.TechList[i].techID);
                     bool delete = false;
+
+                    if (parentList == null)
+                        continue;
 
                     if (!parentList.Contains(node.techID))
                         continue;
 
                     // if node has AnyToUnlock, needs to check for any still valid parent
-                    if (anyToUnlock == "True")
+                    if (anyToUnlock)
                     {
                         delete = true;
                         foreach (string p in parentList)

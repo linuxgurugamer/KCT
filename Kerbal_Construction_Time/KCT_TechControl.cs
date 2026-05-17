@@ -162,15 +162,15 @@ namespace KerbalConstructionTime
         public string GetBlockingTech(KCT_GameStates.KCT_TechItemIlist<KCT_TechItem> techList)
         {
             string blockingTech = null;
-            string anyToUnlock = KerbalConstructionTimeData.techNameToAnyToUnlock[techID];
-            List<string> parentList = KerbalConstructionTimeData.techNameToParents[techID];
+            bool anyToUnlock = KerbalConstructionTimeData.GetTechAnyToUnlock(techID);
+            List<string> parentList = KerbalConstructionTimeData.GetTechParents(techID);
             
-            if (parentList == null)
+            if (parentList == null || parentList.Count == 0)
                 return null;
 
             // if node can unlock with any parent,
             // any researched parent means it's unblocked
-            if (anyToUnlock == "True")
+            if (anyToUnlock)
                 foreach (var p in parentList)
                 {
                     ProtoTechNode pn = ResearchAndDevelopment.Instance.GetTechState(p);
@@ -179,7 +179,7 @@ namespace KerbalConstructionTime
                         blockingTech = null;
                         break;
                     }
-                    blockingTech = KerbalConstructionTimeData.techNameToTitle[p];
+                    blockingTech = KerbalConstructionTimeData.GetTechTitle(p);
                 }
             // otherwise, can use old method. is it efficient, tho? seems like
             // rather than checking the entire list of techs being researched,
@@ -199,7 +199,7 @@ namespace KerbalConstructionTime
                     ProtoTechNode pn = ResearchAndDevelopment.Instance.GetTechState(p);
                     if (pn == null || pn.state == RDTech.State.Unavailable)
                     {
-                        blockingTech = KerbalConstructionTimeData.techNameToTitle[p];
+                        blockingTech = KerbalConstructionTimeData.GetTechTitle(p);
                         break;
                     }
                 }

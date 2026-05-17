@@ -34,8 +34,38 @@ namespace KerbalConstructionTime
         public static Dictionary<string, string> techNameToAnyToUnlock = new Dictionary<string, string>();
         public static Dictionary<string, List<string>> techNameToParents = new Dictionary<string, List<string>>();
 
+        public static string GetTechTitle(string techID)
+        {
+            string title;
+            if (!string.IsNullOrEmpty(techID) && techNameToTitle.TryGetValue(techID, out title))
+                return title;
+
+            return techID ?? string.Empty;
+        }
+
+        public static List<string> GetTechParents(string techID)
+        {
+            List<string> parentList;
+            if (!string.IsNullOrEmpty(techID) && techNameToParents.TryGetValue(techID, out parentList))
+                return parentList;
+
+            return null;
+        }
+
+        public static bool GetTechAnyToUnlock(string techID)
+        {
+            string anyToUnlock;
+            return !string.IsNullOrEmpty(techID) &&
+                techNameToAnyToUnlock.TryGetValue(techID, out anyToUnlock) &&
+                anyToUnlock == "True";
+        }
+
         protected void LoadTree()
         {
+            techNameToTitle.Clear();
+            techNameToAnyToUnlock.Clear();
+            techNameToParents.Clear();
+
             if (HighLogic.CurrentGame.Mode == Game.Modes.SCIENCE_SANDBOX || HighLogic.CurrentGame.Mode == Game.Modes.CAREER)
             {
                 string fullPath = KSPUtil.ApplicationRootPath + HighLogic.CurrentGame.Parameters.Career.TechTreeUrl;
@@ -44,8 +74,6 @@ namespace KerbalConstructionTime
                 ConfigNode fileNode = ConfigNode.Load(fullPath);
                 if (fileNode != null && fileNode.HasNode("TechTree"))
                 {
-                    techNameToTitle.Clear();
-
                     ConfigNode treeNode = fileNode.GetNode("TechTree");
                     ConfigNode[] ns = treeNode.GetNodes("RDNode");
                     foreach (ConfigNode n in ns)
