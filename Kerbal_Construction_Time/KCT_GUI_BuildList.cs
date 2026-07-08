@@ -1381,6 +1381,8 @@ namespace KerbalConstructionTime
                 GamePersistence.SaveGame("persistent", HighLogic.SaveFolder, SaveMode.OVERWRITE);
                 KCT_GameStates.editedVessel = b;
                 KCT_GameStates.editedVessel.KSC = null;
+                KCT_GameStates.EditorBaselinePartNodes = null;
+                KCT_GameStates.EditorBaselineBuildTime = 0;
                 KCT_GameStates.EditorShipEditingMode = true;
                 KCT_GameStates.mergingAvailable = b.isFinished;
 

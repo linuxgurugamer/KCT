@@ -76,6 +76,10 @@ namespace KerbalConstructionTime
         public static double EditorRolloutCosts = 0;
         public static double EditorRolloutTime = 0;
         public static double EditorIntegrationCosts = 0;
+        public static double EditorChangeBuildTime = 0;
+        public static bool EditorHasSignificantChanges = false;
+        public static List<ConfigNode> EditorBaselinePartNodes = null;
+        public static double EditorBaselineBuildTime = 0;
         public static bool LaunchFromTS = false;
         public static List<AvailablePart> ExperimentalParts = new List<AvailablePart>();
 
@@ -109,6 +113,10 @@ namespace KerbalConstructionTime
 
             InventorySaleUpgrades = 0;
             InventorySalesFigures = 0;
+            EditorChangeBuildTime = 0;
+            EditorHasSignificantChanges = false;
+            EditorBaselinePartNodes = null;
+            EditorBaselineBuildTime = 0;
 
             ExperimentalParts.Clear();
             MiscellaneousTempUpgrades = 0;

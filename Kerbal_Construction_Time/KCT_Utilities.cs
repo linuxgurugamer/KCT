@@ -82,6 +82,234 @@ namespace KerbalConstructionTime
             return finalBP;
         }
 
+        /// <summary>
+        /// Calculates the BP penalty for editing a vessel, charging added/removed parts and dry-cost config changes.
+        /// </summary>
+        public static double GetEditorChangeBuildTime(List<ConfigNode> oldParts, List<ConfigNode> newParts, out bool hasSignificantChanges)
+        {
+            List<ConfigNode> oldUnmatched = new List<ConfigNode>(oldParts);
+
+            double addedCost = 0;
+            double changedCost = 0;
+            double changedBuildTime = 0;
+            double removedCost = 0;
+            int addedParts = 0;
+            int changedParts = 0;
+            int removedParts = 0;
+            int signatureMatches = 0;
+            hasSignificantChanges = false;
+            foreach (ConfigNode newPart in newParts)
+            {
+                string matchType;
+                int oldIndex = FindEditorPartIndex(oldUnmatched, newPart, out matchType);
+                if (oldIndex < 0)
+                {
+                    double cost = GetEffectiveCost(new List<ConfigNode> { newPart });
+                    hasSignificantChanges = true;
+                    addedCost += cost;
+                    changedCost += cost;
+                    addedParts++;
+                    KCTDebug.Log($"Editor part comparison: added {EditorPartDebugName(newPart)}, cost={cost}");
+                    continue;
+                }
+
+                ConfigNode oldPart = oldUnmatched[oldIndex];
+                oldUnmatched.RemoveAt(oldIndex);
+                if (matchType == "signature")
+                    signatureMatches++;
+
+                double upgradeCost = GetEditorPartUpgradeCost(oldPart, newPart);
+                if (upgradeCost > 0)
+                {
+                    hasSignificantChanges = true;
+                    changedCost += upgradeCost;
+                    changedBuildTime += GetEditorPartUpgradeBuildTime(oldPart, newPart);
+                    changedParts++;
+                    KCTDebug.Log($"Editor part comparison: significant change {EditorPartDebugName(oldPart)} -> {EditorPartDebugName(newPart)}, match={matchType}, costDelta={upgradeCost}, {EditorPartCostDebug(oldPart, newPart)}");
+                }
+            }
+            foreach (ConfigNode oldPart in oldUnmatched)
+            {
+                double cost = GetEffectiveCost(new List<ConfigNode> { oldPart });
+                hasSignificantChanges = true;
+                removedCost += cost;
+                removedParts++;
+                KCTDebug.Log($"Editor part comparison: removed {EditorPartDebugName(oldPart)}, cost={cost}");
+            }
+
+            double oldCost = GetEffectiveCost(oldParts);
+            double newCost = GetEffectiveCost(newParts);
+            double addRemoveBP = GetEditorAddRemoveBuildTime(oldCost, newCost, addedCost, removedCost);
+            double changedBP = addRemoveBP + changedBuildTime;
+            if (addedParts > 0 || changedParts > 0 || removedParts > 0)
+                KCTDebug.Log($"Editor part comparison: oldParts={oldParts.Count}, newParts={newParts.Count}, added={addedParts}, changed={changedParts}, removed={removedParts}, signatureMatches={signatureMatches}, addedCost={addedCost}, changedCost={changedCost}, removedCost={removedCost}, addRemoveBP={addRemoveBP}, changedBP={changedBP}, significant={hasSignificantChanges}");
+
+            return changedBP;
+        }
+
+        private static double GetEditorAddRemoveBuildTime(double oldCost, double newCost, double addedCost, double removedCost)
+        {
+            double addedBuildTimeMultiplier = Math.Max(0, KCT_PresetManager.Instance.ActivePreset.timeSettings.EditAddedPartMultiplier);
+            double removedBuildTimeMultiplier = Math.Max(0, KCT_PresetManager.Instance.ActivePreset.timeSettings.EditRemovedPartMultiplier);
+
+            double oldBP = GetBuildTime(oldCost);
+            // Use marginal BP from the original craft total. BP(80) can be a day, while
+            // BP(2080)-BP(2000) is the small amount of extra work for adding an 80 fund part.
+            double addedBP = addedCost > 0 ? Math.Max(0, GetBuildTime(oldCost + addedCost) - oldBP) : 0;
+            double removedBP = removedCost > 0 ? Math.Max(0, oldBP - GetBuildTime(Math.Max(0, oldCost - removedCost))) : 0;
+            double desiredRemainingBP = addedBuildTimeMultiplier * addedBP + removedBuildTimeMultiplier * removedBP;
+
+            // The edit UI already charges any positive final BP delta because the edited craft is larger.
+            // Return only the extra penalty needed to reach the requested add/remove edit time.
+            return Math.Max(0, desiredRemainingBP - Math.Max(0, GetBuildTime(newCost) - oldBP));
+        }
+
+        private static int FindEditorPartIndex(List<ConfigNode> oldParts, ConfigNode newPart, out string matchType)
+        {
+            matchType = "none";
+            string key = EditorPartKey(newPart);
+            if (key != null)
+            {
+                for (int i = 0; i < oldParts.Count; i++)
+                {
+                    if (EditorPartKey(oldParts[i]) == key)
+                    {
+                        matchType = "id";
+                        return i;
+                    }
+                }
+            }
+
+            // The editor can rewrite craft part ids when loading a stored vessel.
+            // Fall back to same part type so recovered craft still get reuse credit.
+            string signature = EditorPartMatchSignature(newPart);
+            for (int i = 0; i < oldParts.Count; i++)
+            {
+                if (EditorPartMatchSignature(oldParts[i]) != signature)
+                    continue;
+
+                matchType = "signature";
+                return i;
+            }
+            return -1;
+        }
+
+        private static string EditorPartDebugName(ConfigNode part)
+        {
+            string name = part.GetValue("part") ?? part.GetValue("name") ?? "<unknown>";
+            string persistentId = part.GetValue("persistentId");
+            return string.IsNullOrEmpty(persistentId) ? name : name + " persistentId=" + persistentId;
+        }
+
+        private static string EditorPartCostDebug(ConfigNode oldPart, ConfigNode newPart)
+        {
+            return $"oldDry={GetPartCostFromNode(oldPart, false)}, newDry={GetPartCostFromNode(newPart, false)}, oldFull={GetPartCostFromNode(oldPart, true)}, newFull={GetPartCostFromNode(newPart, true)}, oldValues=[{EditorPartCostValuesDebug(oldPart)}], newValues=[{EditorPartCostValuesDebug(newPart)}], oldModules=[{EditorPartModulesDebug(oldPart)}], newModules=[{EditorPartModulesDebug(newPart)}]";
+        }
+
+        private static string EditorPartCostValuesDebug(ConfigNode part)
+        {
+            List<string> values = new List<string>();
+            foreach (ConfigNode.Value value in part.values)
+            {
+                string name = value.name.ToLowerInvariant();
+                if (name.Contains("cost") || name.Contains("capacity"))
+                    values.Add(value.name + "=" + value.value);
+            }
+            return string.Join(";", values.ToArray());
+        }
+
+        private static string EditorPartModulesDebug(ConfigNode part)
+        {
+            List<string> modules = new List<string>();
+            foreach (ConfigNode module in part.GetNodes("MODULE"))
+            {
+                string moduleName = module.GetValue("name") ?? "<unknown>";
+                string values = EditorPartCostValuesDebug(module);
+                modules.Add(string.IsNullOrEmpty(values) ? moduleName : moduleName + "{" + values + "}");
+            }
+            return string.Join(",", modules.ToArray());
+        }
+
+        private static string EditorPartCostChangeSignature(ConfigNode part)
+        {
+            StringBuilder signature = new StringBuilder();
+            signature.Append(EditorPartCostChangeValues(part)).Append('|');
+            foreach (ConfigNode module in part.GetNodes("MODULE"))
+            {
+                signature.Append(module.GetValue("name") ?? "<unknown>");
+                signature.Append('{').Append(EditorPartCostChangeValues(module)).Append("}|");
+            }
+            return signature.ToString();
+        }
+
+        private static string EditorPartCostChangeValues(ConfigNode node)
+        {
+            List<string> values = new List<string>();
+            foreach (ConfigNode.Value value in node.values)
+            {
+                string name = value.name.ToLowerInvariant();
+                // modCost is KSP's cached aggregate module cost. It can change when tech/mod state
+                // recalculates a recovered part in the editor, even when the part config is unchanged.
+                if (name == "modcost")
+                    continue;
+                if (name.Contains("cost") || name.Contains("capacity"))
+                    values.Add(value.name + "=" + value.value);
+            }
+            return string.Join(";", values.ToArray());
+        }
+
+        private static string EditorPartKey(ConfigNode part)
+        {
+            string name = PartNameFromNode(part);
+            uint id;
+            return name != null && TryGetCraftPartId(part, out id) ? name + "_" + id : null;
+        }
+
+        private static bool TryGetCraftPartId(ConfigNode part, out uint id)
+        {
+            id = 0;
+            string uid = part.GetValue("uid");
+            if (!string.IsNullOrEmpty(uid))
+                return uint.TryParse(uid, out id);
+
+            string partValue = part.GetValue("part");
+            if (string.IsNullOrEmpty(partValue))
+                return false;
+
+            int index = partValue.LastIndexOf('_');
+            return index >= 0 && uint.TryParse(partValue.Substring(index + 1), out id);
+        }
+
+        private static string EditorPartMatchSignature(ConfigNode part)
+        {
+            return PartNameFromNode(part) ?? "";
+        }
+
+        private static double GetEditorPartUpgradeCost(ConfigNode oldPart, ConfigNode newPart)
+        {
+            // Runtime fields like comm state, trip logs, and experiment state can change just by loading the editor.
+            // Resource changes are intentionally ignored here; they can affect total BP only if the active formula uses them.
+            // Matched parts should only pay reconfiguration time for their own dry credit-cost delta.
+            double delta = Math.Abs(GetPartCostFromNode(newPart, false) - GetPartCostFromNode(oldPart, false));
+            if (ApproximatelyEqual(delta, 0))
+                return 0;
+
+            // modCost can drift when KSP or another mod normalizes a loaded craft.
+            // Require some other cost/capacity config change before treating the dry-cost delta as player rework.
+            if (EditorPartCostChangeSignature(oldPart) == EditorPartCostChangeSignature(newPart))
+            {
+                return 0;
+            }
+
+            return delta;
+        }
+
+        private static double GetEditorPartUpgradeBuildTime(ConfigNode oldPart, ConfigNode newPart)
+        {
+            // Use the part BP delta, not BP of the credit delta; the BP formula is not linear.
+            return Math.Abs(GetBuildTime(GetPartCostFromNode(newPart, false)) - GetBuildTime(GetPartCostFromNode(oldPart, false)));
+        }
+
         public static double GetEffectiveCost(List<Part> parts)
         {
             //get list of parts that are in the inventory
@@ -229,7 +457,12 @@ namespace KerbalConstructionTime
         {
             string name = part.GetValue("part");
             if (name != null)
-                name = name.Split('_')[0];
+            {
+                // Craft part values are partName_uid; part names can contain underscores.
+                int index = name.LastIndexOf('_');
+                if (index >= 0)
+                    name = name.Substring(0, index);
+            }
             else
                 name = part.GetValue("name");
             return name;
@@ -1328,6 +1561,45 @@ namespace KerbalConstructionTime
             KCT_GameStates.EditorRolloutCosts = KCT_MathParsing.ParseRolloutCostFormula(kctVessel);
             KCT_GameStates.EditorIntegrationCosts = KCT_MathParsing.ParseIntegrationCostFormula(kctVessel);
             KCT_GameStates.EditorRolloutTime = KCT_MathParsing.ParseReconditioningFormula(kctVessel, false);
+            KCT_GameStates.EditorChangeBuildTime = 0;
+            KCT_GameStates.EditorHasSignificantChanges = false;
+            if (KCT_GameStates.EditorShipEditingMode && KCT_GameStates.editedVessel != null)
+            {
+                if (KCT_GameStates.EditorBaselinePartNodes == null && kctVessel.ExtractedPartNodes.Count > 0)
+                {
+                    // KSP and mods can normalize saved modules as the craft enters the editor.
+                    // Compare player edits against this loaded baseline so load-time cost noise is free.
+                    KCT_GameStates.EditorBaselinePartNodes = CopyEditorPartNodes(kctVessel.ExtractedPartNodes);
+                    KCT_GameStates.EditorBaselineBuildTime = KCT_GameStates.EditorBuildTime + KCT_GameStates.EditorIntegrationTime;
+                    KCTDebug.Log($"Editor part comparison: captured loaded baseline parts={KCT_GameStates.EditorBaselinePartNodes.Count}, buildTime={KCT_GameStates.EditorBaselineBuildTime}");
+                }
+                if (KCT_GameStates.EditorBaselinePartNodes != null)
+                {
+                    bool hasSignificantChanges;
+                    KCT_GameStates.EditorChangeBuildTime = GetEditorChangeBuildTime(KCT_GameStates.EditorBaselinePartNodes, kctVessel.ExtractedPartNodes, out hasSignificantChanges);
+                    KCT_GameStates.EditorHasSignificantChanges = hasSignificantChanges;
+                    if (!hasSignificantChanges)
+                    {
+                        // KSP and mods can keep normalizing cost/resource/module state after the editor opens.
+                        // If no tracked edit happened, keep the completed-craft baseline at the current editor state.
+                        KCT_GameStates.EditorBaselinePartNodes = CopyEditorPartNodes(kctVessel.ExtractedPartNodes);
+                        KCT_GameStates.EditorBaselineBuildTime = KCT_GameStates.EditorBuildTime + KCT_GameStates.EditorIntegrationTime;
+                    }
+                }
+            }
+            else
+            {
+                KCT_GameStates.EditorBaselinePartNodes = null;
+                KCT_GameStates.EditorBaselineBuildTime = 0;
+            }
+        }
+
+        private static List<ConfigNode> CopyEditorPartNodes(List<ConfigNode> parts)
+        {
+            List<ConfigNode> result = new List<ConfigNode>();
+            foreach (ConfigNode part in parts)
+                result.Add(part.CreateCopy());
+            return result;
         }
 
         public static bool ApproximatelyEqual(double d1, double d2, double error = 0.01 )
