@@ -31,6 +31,8 @@ namespace KerbalConstructionTime
         public static string str_TimeSettings = Localizer.Format("#KCT_Section_TimeSettings");
         public static string str_OverallMultiplier = Localizer.Format("#KCT_Section_TimeSettings_OverallMultiplier");
         public static string str_MergingTimePercent = Localizer.Format("#KCT_Section_TimeSettings_MergingTimePercent");
+        public static string str_EditAddedPartMultiplier = Localizer.Format("#KCT_Section_TimeSettings_EditAddedPartMultiplier");
+        public static string str_EditRemovedPartMultiplier = Localizer.Format("#KCT_Section_TimeSettings_EditRemovedPartMultiplier");
         public static string str_BuildEffect = Localizer.Format("#KCT_Section_TimeSettings_BuildEffect");
         public static string str_InventoryEffect = Localizer.Format("#KCT_Section_TimeSettings_InventoryEffect");
         public static string str_ReconditioningEffect = Localizer.Format("#KCT_Section_TimeSettings_ReconditioningEffect");

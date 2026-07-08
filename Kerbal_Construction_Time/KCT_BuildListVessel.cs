@@ -979,15 +979,21 @@ namespace KerbalConstructionTime
                 string pID = "";
                 if (name != null)
                 {
-                    string[] split = name.Split('_');
-                    name = split[0];
-                    pID = split[1];
+                    // Craft part values are partName_uid; part names can contain underscores.
+                    int index = name.LastIndexOf('_');
+                    if (index >= 0)
+                    {
+                        pID = name.Substring(index + 1);
+                        name = name.Substring(0, index);
+                    }
                 }
                 else
                 {
                     name = CN.GetValue("name");
                     pID = CN.GetValue("uid");
                 }
+                if (string.IsNullOrEmpty(pID))
+                    pID = CN.GetValue("uid");
 
                 //for (int i = 0; i < split.Length - 1; i++)
                 //    pName += split[i];

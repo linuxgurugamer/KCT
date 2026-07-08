@@ -452,11 +452,12 @@ namespace KerbalConstructionTime
                 double origBP = ship.isFinished ? finishedShipBP : ship.buildPoints;
                 origBP += ship.integrationPoints;
                 double buildTime = KCT_GameStates.EditorBuildTime + KCT_GameStates.EditorIntegrationTime;
+                double baselineBuildTime = KCT_GameStates.EditorBaselineBuildTime > 0 ? KCT_GameStates.EditorBaselineBuildTime : origBP;
                 
                 double progress;
                 if (KCT_GameStates.mergedVessels.Count() == 0)
                 {
-                    if (ship.isFinished) progress = origBP;
+                    if (ship.isFinished) progress = baselineBuildTime;
                     else progress = ship.progress;
                 }
                 else
@@ -467,11 +468,30 @@ namespace KerbalConstructionTime
                         mergedCost += v.effectiveCost;
                     }
                     origBP = progress = KCT_MathParsing.ParseIntegrationTimeFormula(ship, KCT_GameStates.mergedVessels) + KCT_Utilities.GetBuildTime(mergedCost);
+                    baselineBuildTime = origBP;
                     progress *= (1 - KCT_PresetManager.Instance.ActivePreset.timeSettings.MergingTimePercent/100);
                 }
-                double difference = Math.Abs(buildTime - origBP);
-                double newProgress = Math.Max(0, progress - (1.1 * difference));
-                GUILayout.Label($"{LocalCache.str_KCT_OriginalBP} {Math.Max(0, Math.Round(100 * (progress / origBP), 2))}%"); // Original:
+                double signedDifference = buildTime - baselineBuildTime;
+                double difference = Math.Abs(signedDifference);
+                // Merged vessels already apply MergingTimePercent above.
+                bool isMergedEdit = KCT_GameStates.mergedVessels.Count() != 0;
+                double editorChangeBuildTime = isMergedEdit ? 0 : KCT_GameStates.EditorChangeBuildTime;
+                bool hasEditorChanges = isMergedEdit || KCT_GameStates.EditorHasSignificantChanges || editorChangeBuildTime > 0;
+                if (ship.isFinished && !hasEditorChanges)
+                    progress = buildTime;
+                // Start finished edits from the original craft BP. Added BP already includes the new
+                // craft delta here, so only the extra edit penalty is subtracted.
+                double costDeltaPenalty = 0;
+                if (hasEditorChanges)
+                {
+                    double addMultiplier = Math.Max(0, KCT_PresetManager.Instance.ActivePreset.timeSettings.EditAddedPartMultiplier);
+                    double removeMultiplier = Math.Max(0, KCT_PresetManager.Instance.ActivePreset.timeSettings.EditRemovedPartMultiplier);
+                    costDeltaPenalty = signedDifference >= 0 ? Math.Max(0, addMultiplier - 1) * difference : removeMultiplier * difference;
+                }
+                double requiredChangeBuildTime = Math.Min(buildTime, Math.Max(costDeltaPenalty, editorChangeBuildTime));
+                double newProgress = Math.Max(0, Math.Min(buildTime, progress) - requiredChangeBuildTime);
+                double originalDisplayBP = ship.isFinished && !hasEditorChanges ? progress : origBP;
+                GUILayout.Label($"{LocalCache.str_KCT_OriginalBP} {Math.Min(100, Math.Max(0, Math.Round(100 * (progress / originalDisplayBP), 2)))}%"); // Original:
                 GUILayout.Label($"{LocalCache.str_KCT_Edited} {Math.Round(100 * newProgress / buildTime, 2)}%"); // Edited:
 
                 KCT_BuildListVessel.ListType type = EditorLogic.fetch.launchSiteName == "LaunchPad" ? KCT_BuildListVessel.ListType.VAB : KCT_BuildListVessel.ListType.SPH;
@@ -530,6 +550,8 @@ namespace KerbalConstructionTime
                     GamePersistence.SaveGame("persistent", HighLogic.SaveFolder, SaveMode.OVERWRITE);
 
                     KCT_GameStates.EditorShipEditingMode = false;
+                    KCT_GameStates.EditorBaselinePartNodes = null;
+                    KCT_GameStates.EditorBaselineBuildTime = 0;
 
                     InputLockManager.RemoveControlLock("KCTEditExit");
                     InputLockManager.RemoveControlLock("KCTEditLoad");
@@ -547,6 +569,8 @@ namespace KerbalConstructionTime
                     KCTDebug.Log("Edits cancelled.");
                     finishedShipBP = -1;
                     KCT_GameStates.EditorShipEditingMode = false;
+                    KCT_GameStates.EditorBaselinePartNodes = null;
+                    KCT_GameStates.EditorBaselineBuildTime = 0;
 
                     InputLockManager.RemoveControlLock("KCTEditExit");
                     InputLockManager.RemoveControlLock("KCTEditLoad");
@@ -561,7 +585,9 @@ namespace KerbalConstructionTime
                     HighLogic.LoadScene(GameScenes.SPACECENTER);
                 }
                 GUILayout.EndHorizontal();
-                if (KCT_GameStates.launchedVessel != null && !KCT_GameStates.launchedVessel.TanksFull())
+                // This checks the stored recovered vessel, so the button may remain after filling the editor ship.
+                // It is only an edit-mode affordance; resource changes should not drive edit rework costs.
+                if (KCT_GameStates.editedVessel != null && !KCT_GameStates.editedVessel.TanksFull())
                 {
                     if (GUILayout.Button(LocalCache.btn_KCT_FillTanks)) // "Fill Tanks"
                     {
