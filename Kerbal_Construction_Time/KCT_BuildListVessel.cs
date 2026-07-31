@@ -525,6 +525,11 @@ namespace KerbalConstructionTime
             module.AddValue("wheelStuckPosition", "-1");
             templates.AddNode(module);
 
+            module = new ConfigNode("MODULE");
+            module.AddValue("name", "ModuleKerBalloon");
+            module.AddValue("hasInflated", "False");
+            templates.AddNode(module);
+
             templates.Save(KSPUtil.ApplicationRootPath + "GameData/KerbalConstructionTime/KCT_ModuleTemplates.cfg");
         }
 
