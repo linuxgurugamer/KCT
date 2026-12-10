@@ -162,6 +162,9 @@ namespace KerbalConstructionTime
         public string GetBlockingTech(KCT_GameStates.KCT_TechItemIlist<KCT_TechItem> techList)
         {
             string blockingTech = null;
+            // R&D is destroyed on scene change while the KCT window can still draw one more frame
+            if (ResearchAndDevelopment.Instance == null)
+                return null;
             string anyToUnlock = KerbalConstructionTimeData.techNameToAnyToUnlock[techID];
             List<string> parentList = KerbalConstructionTimeData.techNameToParents[techID];
             
