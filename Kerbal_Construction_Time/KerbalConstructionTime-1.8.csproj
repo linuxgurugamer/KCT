@@ -109,6 +109,7 @@
     <Compile Include="KCT_Settings.cs" />
     <Compile Include="KCT_TechControl.cs" />
     <Compile Include="KCT_TrackingStation.cs" />
+    <Compile Include="KCT_UIScale.cs" />
     <Compile Include="KCT_UpdateChecker.cs" />
     <Compile Include="KCT_UpgradingBuilding.cs" />
     <Compile Include="KCT_Utilities.cs" />

@@ -111,14 +111,14 @@ namespace KerbalConstructionTime
 
         public static void DrawBuildListWindow(int windowID)
         {
-            int width1 = 120;
-            int width2 = 100;
-            int butW = 20;
+            int width1 = KCT_UIScale.Px(120);
+            int width2 = KCT_UIScale.Px(100);
+            int butW = KCT_UIScale.Px(20);
             GUILayout.BeginVertical();
             //GUILayout.Label("Current KSC: " + KCT_GameStates.ActiveKSC.KSCName);
             //List next vessel to finish
             GUILayout.BeginHorizontal();
-            GUILayout.Label(LocalCache.str_ListNext, windowSkin.label); // "Next:"
+            GUILayout.Label(LocalCache.str_ListNext, GUI.skin.label); // "Next:"
             IKCTBuildItem buildItem = KCT_Utilities.NextThingToFinish();
             if (buildItem != null)
             {
@@ -168,7 +168,7 @@ namespace KerbalConstructionTime
                 }
 
                 GUILayout.Label(txt);
-                GUILayout.Label(locTxt, windowSkin.label);
+                GUILayout.Label(locTxt, GUI.skin.label);
                 GUILayout.Label(MagiCore.Utilities.GetColonFormattedTime(buildItem.GetTimeLeft()));
 
                 if (!HighLogic.LoadedSceneIsEditor && TimeWarp.CurrentRateIndex == 0 && GUILayout.Button(Localizer.Format("#KCT_BuildList_WarpToComplete"))) // "Warp to" + System.Environment.NewLine + "Complete"
@@ -257,7 +257,7 @@ namespace KerbalConstructionTime
                 foreach (KCT_Recon_Rollout reconditioning in KCT_GameStates.ActiveKSC.Recon_Rollout.FindAll(r => r.RRType == KCT_Recon_Rollout.RolloutReconType.Reconditioning))
                 {
                     GUILayout.BeginHorizontal();
-                    if (!HighLogic.LoadedSceneIsEditor && GUILayout.Button(LocalCache.btn_VAB_WarpTo, GUILayout.Width((butW + 4) * 3))) // "Warp To"
+                    if (!HighLogic.LoadedSceneIsEditor && GUILayout.Button(LocalCache.btn_VAB_WarpTo, GUILayout.Width((butW + KCT_UIScale.Px(4)) * 3))) // "Warp To"
                     {
                         KCT_GameStates.targetedItem = reconditioning;
                         KCT_GameStates.canWarp = true;
@@ -274,7 +274,7 @@ namespace KerbalConstructionTime
                     GUILayout.EndHorizontal();
                 }
 
-                scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(250));
+                scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(KCT_UIScale.Px(250)));
                 {
                     if (buildList.Count == 0)
                     {
@@ -436,7 +436,7 @@ namespace KerbalConstructionTime
                             }
                         }
                         else
-                            GUILayout.Space(butW + 4);
+                            GUILayout.Space(butW + KCT_UIScale.Px(4));
 
                         GUILayout.Label(b.shipName, textColor);
                         GUILayout.Label(status + "   ", textColor, GUILayout.ExpandWidth(false));
@@ -692,7 +692,7 @@ namespace KerbalConstructionTime
                 GUILayout.Label(LocalCache.str_BuildList_TimeLeft, GUILayout.Width(width2)); // "Time Left:"
                 //GUILayout.Label("BP:", GUILayout.Width(width1 / 2 + 10));
                 GUILayout.EndHorizontal();
-                scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(250));
+                scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(KCT_UIScale.Px(250)));
                 {
                     if (buildList.Count == 0)
                     {
@@ -826,7 +826,7 @@ namespace KerbalConstructionTime
                             }
                         }
                         else
-                            GUILayout.Space(butW + 4);
+                            GUILayout.Space(butW + KCT_UIScale.Px(4));
 
                         GUILayout.Label(b.shipName, textColor);
                         GUILayout.Label(status + "   ", GUILayout.ExpandWidth(false));
@@ -943,9 +943,9 @@ namespace KerbalConstructionTime
                 GUILayout.Label(LocalCache.str_BuildList_Name); // "Name:"
                 GUILayout.Label(LocalCache.str_BuildList_Progress, GUILayout.Width(width1 / 2)); // "Progress:"
                 GUILayout.Label(LocalCache.str_BuildList_TimeLeft, GUILayout.Width(width1)); // "Time Left:"
-                GUILayout.Space(70);
+                GUILayout.Space(KCT_UIScale.Px(70));
                 GUILayout.EndHorizontal();
-                scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(250));
+                scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(KCT_UIScale.Px(250)));
 
                 if (KCT_Utilities.CurrentGameIsCareer())
                 {
@@ -957,7 +957,7 @@ namespace KerbalConstructionTime
                         GUILayout.Label(KCTTech.GetItemName());
                         GUILayout.Label(Math.Round(100 * KCTTech.progress / KCTTech.BP, 2) + " %", GUILayout.Width(width1 / 2));
                         GUILayout.Label(MagiCore.Utilities.GetColonFormattedTime(KCTTech.GetTimeLeft()), GUILayout.Width(width1));
-                        if (!HighLogic.LoadedSceneIsEditor && GUILayout.Button(LocalCache.btn_Tech_Warp, GUILayout.Width(70))) // "Warp"
+                        if (!HighLogic.LoadedSceneIsEditor && GUILayout.Button(LocalCache.btn_Tech_Warp, GUILayout.Width(KCT_UIScale.Px(70)))) // "Warp"
                         {
                             KCT_GameStates.targetedItem = KCTTech;
                             KCT_GameStates.canWarp = true;
@@ -965,7 +965,7 @@ namespace KerbalConstructionTime
                             KCT_GameStates.warpInitiated = true;
                         }
                         else if (HighLogic.LoadedSceneIsEditor)
-                            GUILayout.Space(70);
+                            GUILayout.Space(KCT_UIScale.Px(70));
                         GUILayout.EndHorizontal();
                     }
                 }
@@ -1081,7 +1081,7 @@ namespace KerbalConstructionTime
                     }
                     if (t.BuildRate > 0 && blockingPrereq == null)
                     {
-                        if (!HighLogic.LoadedSceneIsEditor && GUILayout.Button(LocalCache.btn_Tech_Warp, GUILayout.Width(45))) // "Warp"
+                        if (!HighLogic.LoadedSceneIsEditor && GUILayout.Button(LocalCache.btn_Tech_Warp, GUILayout.Width(KCT_UIScale.Px(45)))) // "Warp"
                         {
                             KCT_GameStates.targetedItem = t;
                             KCT_GameStates.canWarp = true;
@@ -1089,10 +1089,10 @@ namespace KerbalConstructionTime
                             KCT_GameStates.warpInitiated = true;
                         }
                         else if (HighLogic.LoadedSceneIsEditor)
-                            GUILayout.Space(45);
+                            GUILayout.Space(KCT_UIScale.Px(45));
                     }
                     else
-                        GUILayout.Space(45);
+                        GUILayout.Space(KCT_UIScale.Px(45));
 
                     GUILayout.EndHorizontal();
                 }
@@ -1322,7 +1322,7 @@ namespace KerbalConstructionTime
             //bLPlusPosition.xMax = buildListWindowPosition.xMin;
             //bLPlusPosition.width = 100;
             bLPlusPosition.yMin = buildListWindowPosition.yMin;
-            bLPlusPosition.height = 225;
+            bLPlusPosition.height = KCT_UIScale.Px(225);
             //bLPlusPosition.height = bLPlusPosition.yMax - bLPlusPosition.yMin;
             KCT_BuildListVessel b = KCT_Utilities.FindBLVesselByID(IDSelected);
             GUILayout.BeginVertical();
@@ -1348,7 +1348,7 @@ namespace KerbalConstructionTime
                 {
                     showBLPlus = false;
                     showLaunchSiteSelector = true;
-                    centralWindowPosition.width = 300;
+                    centralWindowPosition.width = KCT_UIScale.Px(300);
                 }
                 else
                 {
@@ -1393,8 +1393,8 @@ namespace KerbalConstructionTime
             }
             if (GUILayout.Button(LocalCache.btn_Rename)) // "Rename"
             {
-                centralWindowPosition.width = 360;
-                centralWindowPosition.x = (Screen.width - 360) / 2;
+                centralWindowPosition.width = KCT_UIScale.Px(360);
+                centralWindowPosition.x = (Screen.width - KCT_UIScale.Px(360)) / 2;
                 centralWindowPosition.height = 1;
                 showBuildList = false;
                 showBLPlus = false;
@@ -1486,7 +1486,7 @@ namespace KerbalConstructionTime
         public static void DrawLaunchSiteChooser(int windowID)
         {
             GUILayout.BeginVertical();
-            launchSiteScrollView = GUILayout.BeginScrollView(launchSiteScrollView, GUILayout.Height((float)Math.Min(Screen.height * 0.75, 25 * launchSites.Count + 10)));
+            launchSiteScrollView = GUILayout.BeginScrollView(launchSiteScrollView, GUILayout.Height((float)Math.Min(Screen.height * 0.75, KCT_UIScale.Px(25 * launchSites.Count + 10))));
 
             foreach (string launchsite in launchSites)
             {

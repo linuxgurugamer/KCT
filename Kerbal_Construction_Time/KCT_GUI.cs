@@ -57,10 +57,16 @@ namespace KerbalConstructionTime
         private static List<GameScenes> validScenes = new List<GameScenes> { GameScenes.FLIGHT, GameScenes.EDITOR, GameScenes.SPACECENTER, GameScenes.TRACKSTATION };
         public static void SetGUIPositions()
         {
+            // Follow the game's UI Scale setting: the windows are drawn with scaled copies of the skins
+            if (KCT_UIScale.Sync())
+                ResizeWindows();
+
             GUISkin oldSkin = GUI.skin;
             if (HighLogic.LoadedScene == GameScenes.SPACECENTER && windowSkin == null)
                 windowSkin = GUI.skin;
-            GUI.skin = windowSkin;
+            GUI.skin = KCT_UIScale.Skin(windowSkin);
+            if (KCT_UIScale.SkinChanged(GUI.skin))
+                ResetStyles();
 
             if (validScenes.Contains(HighLogic.LoadedScene)) //&& KCT_GameStates.settings.enabledForSave)//!(HighLogic.CurrentGame.Mode == Game.Modes.SANDBOX && !KCT_GameStates.settings.SandboxEnabled))
             {
@@ -71,49 +77,49 @@ namespace KerbalConstructionTime
 
                 if (showSettings)
                     //settingsPosition = GUILayout.Window(KCT_WindowHelper.NextWindowId("DrawSettings"), settingsPosition, KCT_GUI.DrawSettings, "KCT Settings", HighLogic.Skin.window);
-                    presetPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawPresetWindow"), presetPosition, KCT_GUI.DrawPresetWindow, LocalCache.str_Settings, HighLogic.Skin.window); // "KCT Settings"
+                    presetPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawPresetWindow"), presetPosition, KCT_GUI.DrawPresetWindow, LocalCache.str_Settings, KCT_UIScale.HighLogicSkin.window); // "KCT Settings"
                 if (!KCT_PresetManager.Instance.ActivePreset.generalSettings.Enabled)
                     return;
 
                 if (showMainGUI)
-                    mainWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawMainGUI"), mainWindowPosition, KCT_GUI.DrawMainGUI, LocalCache.KCT, HighLogic.Skin.window); //"Kerbal Construction Time"
+                    mainWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawMainGUI"), mainWindowPosition, KCT_GUI.DrawMainGUI, LocalCache.KCT, KCT_UIScale.HighLogicSkin.window); //"Kerbal Construction Time"
                 if (showEditorGUI)
-                    editorWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawEditorGUI"), editorWindowPosition, KCT_GUI.DrawEditorGUI, LocalCache.KCT, HighLogic.Skin.window); //"Kerbal Construction Time"
+                    editorWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawEditorGUI"), editorWindowPosition, KCT_GUI.DrawEditorGUI, LocalCache.KCT, KCT_UIScale.HighLogicSkin.window); //"Kerbal Construction Time"
                 if (showSOIAlert)
-                    SOIAlertPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawSOIAlertWindow"), SOIAlertPosition, KCT_GUI.DrawSOIAlertWindow, LocalCache.str_SOI_windowTitle, HighLogic.Skin.window); // "SOI Change"
+                    SOIAlertPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawSOIAlertWindow"), SOIAlertPosition, KCT_GUI.DrawSOIAlertWindow, LocalCache.str_SOI_windowTitle, KCT_UIScale.HighLogicSkin.window); // "SOI Change"
                 if (showLaunchAlert)
-                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawLaunchAlert"), centralWindowPosition, KCT_GUI.DrawLaunchAlert, "KCT", HighLogic.Skin.window);
+                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawLaunchAlert"), centralWindowPosition, KCT_GUI.DrawLaunchAlert, "KCT", KCT_UIScale.HighLogicSkin.window);
                 if (showBuildList)
-                    buildListWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawBuildListWindow"), buildListWindowPosition, KCT_GUI.DrawBuildListWindow, LocalCache.str_BuildList, HighLogic.Skin.window); // "Build List"
+                    buildListWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawBuildListWindow"), buildListWindowPosition, KCT_GUI.DrawBuildListWindow, LocalCache.str_BuildList, KCT_UIScale.HighLogicSkin.window); // "Build List"
                 if (showClearLaunch)
-                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawClearLaunch"), centralWindowPosition, KCT_GUI.DrawClearLaunch, LocalCache.str_SiteNotClear_windowTitle, HighLogic.Skin.window); // "Launch site not clear!"
+                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawClearLaunch"), centralWindowPosition, KCT_GUI.DrawClearLaunch, LocalCache.str_SiteNotClear_windowTitle, KCT_UIScale.HighLogicSkin.window); // "Launch site not clear!"
                 if (showShipRoster)
-                    crewListWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawShipRoster"), crewListWindowPosition, KCT_GUI.DrawShipRoster, LocalCache.str_SelectCrew_windowtitle, HighLogic.Skin.window); // "Select Crew"
+                    crewListWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawShipRoster"), crewListWindowPosition, KCT_GUI.DrawShipRoster, LocalCache.str_SelectCrew_windowtitle, KCT_UIScale.HighLogicSkin.window); // "Select Crew"
                 if (showCrewSelect)
-                    crewListWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawCrewSelect"), crewListWindowPosition, KCT_GUI.DrawCrewSelect, LocalCache.str_SelectCrewLaunch_windowTitle, HighLogic.Skin.window); // "Select Crew & Launch"
+                    crewListWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawCrewSelect"), crewListWindowPosition, KCT_GUI.DrawCrewSelect, LocalCache.str_SelectCrewLaunch_windowTitle, KCT_UIScale.HighLogicSkin.window); // "Select Crew & Launch"
                 if (showUpgradeWindow)
-                    upgradePosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawUpgradeWindow"), upgradePosition, KCT_GUI.DrawUpgradeWindow, LocalCache.str_Upgrades_windowTitle, HighLogic.Skin.window); // "Upgrades"
+                    upgradePosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawUpgradeWindow"), upgradePosition, KCT_GUI.DrawUpgradeWindow, LocalCache.str_Upgrades_windowTitle, KCT_UIScale.HighLogicSkin.window); // "Upgrades"
                 if (showBLPlus)
-                    bLPlusPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawBLPlusWindow"), bLPlusPosition, KCT_GUI.DrawBLPlusWindow, LocalCache.btn_Options_Wintitle, HighLogic.Skin.window); // "Options"
+                    bLPlusPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawBLPlusWindow"), bLPlusPosition, KCT_GUI.DrawBLPlusWindow, LocalCache.btn_Options_Wintitle, KCT_UIScale.HighLogicSkin.window); // "Options"
                 if (showDismantlePad)
-                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawDismantlePadWindow"), centralWindowPosition, KCT_GUI.DrawDismantlePadWindow, LocalCache.str_Dismantlepad_windowTitle, HighLogic.Skin.window); // "Dismantle pad"
+                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawDismantlePadWindow"), centralWindowPosition, KCT_GUI.DrawDismantlePadWindow, LocalCache.str_Dismantlepad_windowTitle, KCT_UIScale.HighLogicSkin.window); // "Dismantle pad"
                 if (showRename)
-                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawRenameWindow"), centralWindowPosition, KCT_GUI.DrawRenameWindow, LocalCache.btn_Rename, HighLogic.Skin.window); // "Rename"
+                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawRenameWindow"), centralWindowPosition, KCT_GUI.DrawRenameWindow, LocalCache.btn_Rename, KCT_UIScale.HighLogicSkin.window); // "Rename"
                 if (showNewPad)
-                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawNewPadWindow"), centralWindowPosition, KCT_GUI.DrawNewPadWindow, LocalCache.str_NewlaunchPad_windowTitle, HighLogic.Skin.window); // "New launch pad"
+                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawNewPadWindow"), centralWindowPosition, KCT_GUI.DrawNewPadWindow, LocalCache.str_NewlaunchPad_windowTitle, KCT_UIScale.HighLogicSkin.window); // "New launch pad"
                 if (showFirstRun)
-                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawFirstRun"), centralWindowPosition, KCT_GUI.DrawFirstRun, LocalCache.KCT, HighLogic.Skin.window); //"Kerbal Construction Time"
+                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawFirstRun"), centralWindowPosition, KCT_GUI.DrawFirstRun, LocalCache.KCT, KCT_UIScale.HighLogicSkin.window); //"Kerbal Construction Time"
                 if (showPresetSaver)
-                    presetNamingWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawPresetSaveWindow"), presetNamingWindowPosition, KCT_GUI.DrawPresetSaveWindow, LocalCache.str_PresetNameTitle, HighLogic.Skin.window); // "Save as New Preset"
+                    presetNamingWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawPresetSaveWindow"), presetNamingWindowPosition, KCT_GUI.DrawPresetSaveWindow, LocalCache.str_PresetNameTitle, KCT_UIScale.HighLogicSkin.window); // "Save as New Preset"
                 if (showLaunchSiteSelector)
-                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawLaunchSiteChooser"), centralWindowPosition, DrawLaunchSiteChooser, LocalCache.str_SelectSite_windowTitle, HighLogic.Skin.window); // "Select Site"
+                    centralWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawLaunchSiteChooser"), centralWindowPosition, DrawLaunchSiteChooser, LocalCache.str_SelectSite_windowTitle, KCT_UIScale.HighLogicSkin.window); // "Select Site"
 
                 if (showBuildPlansWindow)
-                    buildPlansWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawBuildPlansWindow"), buildPlansWindowPosition, DrawBuildPlansWindow, LocalCache.str_BuildingPlansAndConstruction_windowTitle, HighLogic.Skin.window); // "Building Plans & Construction"
+                    buildPlansWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawBuildPlansWindow"), buildPlansWindowPosition, DrawBuildPlansWindow, LocalCache.str_BuildingPlansAndConstruction_windowTitle, KCT_UIScale.HighLogicSkin.window); // "Building Plans & Construction"
 
                 // both flags can be true when it's necessary to first show ClearLaunch and then Airlaunch right after that
                 if (showAirlaunch && !showClearLaunch)
-                    buildPlansWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawAirlaunchWindow"), buildPlansWindowPosition, DrawAirlaunchWindow, LocalCache.str_Airlaunch_windowTitle, HighLogic.Skin.window); // "Airlaunch"
+                    buildPlansWindowPosition = ClickThruBlocker.GUILayoutWindow(KCT_WindowHelper.NextWindowId("DrawAirlaunchWindow"), buildPlansWindowPosition, DrawAirlaunchWindow, LocalCache.str_Airlaunch_windowTitle, KCT_UIScale.HighLogicSkin.window); // "Airlaunch"
 
                 if (unlockEditor)
                 {
@@ -145,6 +151,35 @@ namespace KerbalConstructionTime
                 }
                 GUI.skin = oldSkin;
             }
+        }
+
+        /// <summary>
+        /// The UI scale changed: carries every window over to the new scale.
+        /// </summary>
+        private static void ResizeWindows()
+        {
+            KCT_UIScale.Resize(ref mainWindowPosition);
+            KCT_UIScale.Resize(ref editorWindowPosition);
+            KCT_UIScale.Resize(ref SOIAlertPosition);
+            KCT_UIScale.Resize(ref centralWindowPosition);
+            KCT_UIScale.Resize(ref buildListWindowPosition);
+            KCT_UIScale.Resize(ref crewListWindowPosition);
+            KCT_UIScale.Resize(ref upgradePosition);
+            KCT_UIScale.Resize(ref bLPlusPosition);
+            KCT_UIScale.Resize(ref buildPlansWindowPosition);
+            KCT_UIScale.Resize(ref presetPosition);
+            KCT_UIScale.Resize(ref presetNamingWindowPosition);
+        }
+
+        /// <summary>
+        /// The skin the windows are drawn with is another one (a different UI scale): the styles that are copies of
+        /// its styles are made again.
+        /// </summary>
+        private static void ResetStyles()
+        {
+            InitBuildListVars();
+            orangeText = null;
+            cannotAffordStyle = null;
         }
 
         public static bool PrimarilyDisabled { get { return (KCT_PresetManager.PresetLoaded() && (!KCT_PresetManager.Instance.ActivePreset.generalSettings.Enabled || !KCT_PresetManager.Instance.ActivePreset.generalSettings.BuildTimes)); } }
@@ -346,9 +381,9 @@ namespace KerbalConstructionTime
             {
                 return;
             }
-            if (editorWindowPosition.width < 275) //the size keeps getting changed for some reason, so this will avoid that
+            if (editorWindowPosition.width < KCT_UIScale.Px(275)) //the size keeps getting changed for some reason, so this will avoid that
             {
-                editorWindowPosition.width = 275;
+                editorWindowPosition.width = KCT_UIScale.Px(275);
                 editorWindowPosition.height = 1;
             }
             GUILayout.BeginVertical();
@@ -362,7 +397,7 @@ namespace KerbalConstructionTime
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(LocalCache.str_KCT_BuildTimeAt + " "); // "Build Time at "
                 if (buildRateForDisplay == null) buildRateForDisplay = KCT_Utilities.GetBuildRate(0, type, null).ToString();
-                buildRateForDisplay = GUILayout.TextField(buildRateForDisplay, GUILayout.Width(75));
+                buildRateForDisplay = GUILayout.TextField(buildRateForDisplay, GUILayout.Width(KCT_UIScale.Px(75)));
                 GUILayout.Label(" " + LocalCache.str_KCT_BuildPointPerSec); // " BP/s:"
                 List<double> rates = new List<double>();
                 if (type == KCT_BuildListVessel.ListType.VAB) rates = KCT_Utilities.BuildRatesVAB(null);
@@ -436,7 +471,7 @@ namespace KerbalConstructionTime
                 if (showInventory) //The part inventory is not shown in the editor mode
                 {
                     showInventory = false;
-                    editorWindowPosition.width = 275;
+                    editorWindowPosition.width = KCT_UIScale.Px(275);
                     editorWindowPosition.height = 1;
                 }
 
@@ -478,7 +513,7 @@ namespace KerbalConstructionTime
                 GUILayout.BeginHorizontal();
                 GUILayout.Label(LocalCache.str_KCT_BuildTimeAt + " "); //"Build Time at " 
                 if (buildRateForDisplay == null) buildRateForDisplay = KCT_Utilities.GetBuildRate(0, type, null).ToString();
-                buildRateForDisplay = GUILayout.TextField(buildRateForDisplay, GUILayout.Width(75));
+                buildRateForDisplay = GUILayout.TextField(buildRateForDisplay, GUILayout.Width(KCT_UIScale.Px(75)));
                 GUILayout.Label(" " + LocalCache.str_KCT_BuildPointPerSec); // BP/s:
                 List<double> rates = new List<double>();
                 if (ship.type == KCT_BuildListVessel.ListType.VAB) rates = KCT_Utilities.BuildRatesVAB(null);
@@ -611,7 +646,7 @@ namespace KerbalConstructionTime
                     GUILayout.Label(LocalCache.str_KCT_ChooseVessel); // "Choose a vessel"
 
                     GUILayout.Label(LocalCache.str_locTxtVAB); // "VAB"
-                    VABMergeScroll = GUILayout.BeginScrollView(VABMergeScroll, GUILayout.Height(5 * 26 + 5), GUILayout.MaxHeight(1 * Screen.height / 4));
+                    VABMergeScroll = GUILayout.BeginScrollView(VABMergeScroll, GUILayout.Height(KCT_UIScale.Px(5 * 26 + 5)), GUILayout.MaxHeight(1 * Screen.height / 4));
 
                     foreach (KCT_BuildListVessel vessel in KCT_GameStates.ActiveKSC.VABWarehouse)
                     {
@@ -630,7 +665,7 @@ namespace KerbalConstructionTime
                     GUILayout.EndScrollView();
 
                     GUILayout.Label(LocalCache.str_locTxtSPH); // "SPH"
-                    SPHMergeScroll = GUILayout.BeginScrollView(SPHMergeScroll, GUILayout.Height(5 * 26 + 5), GUILayout.MaxHeight(1 * Screen.height / 4));
+                    SPHMergeScroll = GUILayout.BeginScrollView(SPHMergeScroll, GUILayout.Height(KCT_UIScale.Px(5 * 26 + 5)), GUILayout.MaxHeight(1 * Screen.height / 4));
 
                     foreach (KCT_BuildListVessel vessel in KCT_GameStates.ActiveKSC.SPHWarehouse)
                     {
@@ -684,14 +719,14 @@ namespace KerbalConstructionTime
                 KCT_Utilities.RecalculateEditorBuildTime(EditorLogic.fetch.ship);
                 showLaunchAlert = false;
                 unlockEditor = true;
-                KCT_GUI.centralWindowPosition.width = 150;
+                KCT_GUI.centralWindowPosition.width = KCT_UIScale.Px(150);
             }
             if (GUILayout.Button(LocalCache.Btn_Cancel)) // "Cancel"
             {
                 showLaunchAlert = false;
                 centralWindowPosition.height = 1;
                 unlockEditor = true;
-                KCT_GUI.centralWindowPosition.width = 150;
+                KCT_GUI.centralWindowPosition.width = KCT_UIScale.Px(150);
             }
             GUILayout.EndVertical();
             if (KCT_GameStates.settings.WindowMode != 1)
@@ -701,7 +736,7 @@ namespace KerbalConstructionTime
         public static void ResetBLWindow(bool deselectList = true)
         {
             buildListWindowPosition.height = 1;
-            buildListWindowPosition.width = 500;
+            buildListWindowPosition.width = KCT_UIScale.Px(500);
             if (deselectList)
                 SelectList("None");
 
@@ -1039,7 +1074,7 @@ namespace KerbalConstructionTime
             }
 
             bool foundAssignableCrew = false;
-            scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(numberItems * 25 + 10), GUILayout.MaxHeight(Screen.height / 2));
+            scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(KCT_UIScale.Px(numberItems * 25 + 10)), GUILayout.MaxHeight(Screen.height / 2));
             for (int j = 0; j < parts.Count; j++)
             {
                 //Part p = KCT_Utilities.GetAvailablePartByName(KCT_GameStates.launchedVessel.GetPartNames()[j]).partPrefab;
@@ -1060,7 +1095,7 @@ namespace KerbalConstructionTime
 
                     GUILayout.BeginHorizontal();
                     GUILayout.Label(p.partInfo.title.Length <= 25 ? p.partInfo.title : p.partInfo.title.Substring(0, 25));
-                    if (GUILayout.Button(LocalCache.btn_SelectCrew_Fill, GUILayout.Width(75))) // "Fill"
+                    if (GUILayout.Button(LocalCache.btn_SelectCrew_Fill, GUILayout.Width(KCT_UIScale.Px(75)))) // "Fill"
                     {
                         if (KCT_GameStates.launchedCrew.Find(part => part.partID == p.craftID) == null)
                             KCT_GameStates.launchedCrew.Add(new CrewedPart(p.craftID, new List<ProtoCrewMember>()));
@@ -1145,7 +1180,7 @@ namespace KerbalConstructionTime
                         }
                     }
 
-                    if (GUILayout.Button(LocalCache.btn_SelectCrew_Clear, GUILayout.Width(75))) // "Clear"
+                    if (GUILayout.Button(LocalCache.btn_SelectCrew_Clear, GUILayout.Width(KCT_UIScale.Px(75)))) // "Clear"
                     {
                         KCT_GameStates.launchedCrew[j].crewList.Clear();
                         PossibleCrewForPart.Clear();
@@ -1161,7 +1196,7 @@ namespace KerbalConstructionTime
                             foundAssignableCrew = true;
                             ProtoCrewMember kerbal = KCT_GameStates.launchedCrew[j].crewList[i];
                             GUILayout.Label(kerbal.name + ", " + kerbal.experienceTrait.Title + " " + kerbal.experienceLevel); //Display the kerbal currently in the seat, followed by occupation and level
-                            if (GUILayout.Button(LocalCache.btn_SelectCrew_Remove, GUILayout.Width(120))) // "Remove"
+                            if (GUILayout.Button(LocalCache.btn_SelectCrew_Remove, GUILayout.Width(KCT_UIScale.Px(120)))) // "Remove"
                             {
                                 KCT_GameStates.launchedCrew[j].crewList[i].rosterStatus = ProtoCrewMember.RosterStatus.Available;
                                 //KCT_GameStates.launchedCrew[j].RemoveAt(i);
@@ -1173,7 +1208,7 @@ namespace KerbalConstructionTime
                         {
                             GUILayout.BeginHorizontal();
                             GUILayout.Label(LocalCache.str_SelectCrew_Empty); // "Empty"
-                            if (PossibleCrewForPart.Count > 0 && GUILayout.Button(LocalCache.btn_SelectCrew_Add, GUILayout.Width(120))) // "Add"
+                            if (PossibleCrewForPart.Count > 0 && GUILayout.Button(LocalCache.btn_SelectCrew_Add, GUILayout.Width(KCT_UIScale.Px(120)))) // "Add"
                             {
                                 showShipRoster = false;
                                 showCrewSelect = true;
@@ -1181,7 +1216,7 @@ namespace KerbalConstructionTime
                                 indexToCrew = i;
                                 crewListWindowPosition.height = 1;
                             }
-                            if (!UseAvailabilityChecker && AvailableCrew.Count == 0 && GUILayout.Button(LocalCache.btn_SelectCrew_HireNew, GUILayout.Width(120))) // "Hire New"
+                            if (!UseAvailabilityChecker && AvailableCrew.Count == 0 && GUILayout.Button(LocalCache.btn_SelectCrew_HireNew, GUILayout.Width(KCT_UIScale.Px(120)))) // "Hire New"
                             {
                                 int index = randomCrew ? rand.Next(HighLogic.CurrentGame.CrewRoster.Applicants.Count() - 1) : 0;
                                 ProtoCrewMember hired = HighLogic.CurrentGame.CrewRoster.Applicants.ElementAt(index);
@@ -1451,7 +1486,7 @@ namespace KerbalConstructionTime
 
             GUILayout.Label(LocalCache.str_SelectCrewLaunch_Sort); // "Sort:"
 
-            if (GUILayout.Button("▲", GUILayout.Width(20)))
+            if (GUILayout.Button("▲", GUILayout.Width(KCT_UIScale.Px(20))))
             {
                 third = first;
                 first--;
@@ -1462,7 +1497,7 @@ namespace KerbalConstructionTime
                 SortPossibleCrew();
             }
             GUILayout.Label(sortNames[(int)first]);
-            if (GUILayout.Button("▼", GUILayout.Width(20)))
+            if (GUILayout.Button("▼", GUILayout.Width(KCT_UIScale.Px(20))))
             {
                 third = first;
                 first++;
@@ -1472,8 +1507,8 @@ namespace KerbalConstructionTime
                     second = third;
                 SortPossibleCrew();
             }
-            GUILayout.Space(10);
-            if (GUILayout.Button("▲", GUILayout.Width(20)))
+            GUILayout.Space(KCT_UIScale.Px(10));
+            if (GUILayout.Button("▲", GUILayout.Width(KCT_UIScale.Px(20))))
             {
                 second--;
                 if (second < 0)
@@ -1487,7 +1522,7 @@ namespace KerbalConstructionTime
                 SortPossibleCrew();
             }
             GUILayout.Label(sortNames[(int)second]);
-            if (GUILayout.Button("▼", GUILayout.Width(20)))
+            if (GUILayout.Button("▼", GUILayout.Width(KCT_UIScale.Px(20))))
             {
                 second++;
                 if (second > SortBy.level)
@@ -1502,9 +1537,9 @@ namespace KerbalConstructionTime
             }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
-            scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(PossibleCrewForPart.Count * 28 * 2 + 35), GUILayout.MaxHeight(Screen.height / 2));
+            scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(KCT_UIScale.Px(PossibleCrewForPart.Count * 28 * 2 + 35)), GUILayout.MaxHeight(Screen.height / 2));
 
-            float cWidth = 80;
+            float cWidth = KCT_UIScale.Px(80f);
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_SelectCrewLaunch_CrewName); // "Name:"
@@ -1542,13 +1577,13 @@ namespace KerbalConstructionTime
                         gc = new GUIContent(btnTxt);
 
                     GUI.skin.button.alignment = TextAnchor.MiddleLeft;
-                    b = GUILayout.Button(gc, GUILayout.Height(56));
+                    b = GUILayout.Button(gc, GUILayout.Height(KCT_UIScale.Px(56)));
                     GUI.skin.button.alignment = oldBtnAlignment;
                 }
                 else
                 {
                     gc = new GUIContent(btnTxt);
-                    b = GUILayout.Button(gc, GUILayout.Height(56));
+                    b = GUILayout.Button(gc, GUILayout.Height(KCT_UIScale.Px(56)));
                 }
 
 
@@ -1578,8 +1613,8 @@ namespace KerbalConstructionTime
                     crewListWindowPosition.height = 1;
                     break;
                 }
-                GUILayout.HorizontalSlider(crew.courage, 0, 1, HighLogic.Skin.horizontalSlider, HighLogic.Skin.horizontalSliderThumb, GUILayout.Width(cWidth));
-                GUILayout.HorizontalSlider(crew.stupidity, 0, 1, HighLogic.Skin.horizontalSlider, HighLogic.Skin.horizontalSliderThumb, GUILayout.Width(cWidth));
+                GUILayout.HorizontalSlider(crew.courage, 0, 1, KCT_UIScale.HighLogicSkin.horizontalSlider, KCT_UIScale.HighLogicSkin.horizontalSliderThumb, GUILayout.Width(cWidth));
+                GUILayout.HorizontalSlider(crew.stupidity, 0, 1, KCT_UIScale.HighLogicSkin.horizontalSlider, KCT_UIScale.HighLogicSkin.horizontalSliderThumb, GUILayout.Width(cWidth));
 
                 GUILayout.EndHorizontal();
             }
@@ -1687,7 +1722,7 @@ namespace KerbalConstructionTime
             GUILayout.Label(type.ToString() + " " + LocalCache.str_Upgrades_Upgrades); // " Upgrades"
             GUILayout.Label(buyModifier < 0 ? Localizer.Format("#KCT_Upgrades_VABSPHUpgradesAddPointsMAX", buyModifier) : Localizer.Format("#KCT_Upgrades_RDUpgradesAddPoints", buyModifier), GUILayout.ExpandWidth(false)); // "+" + ((buyModifier < 0) ? "MAX" : buyModifier.ToString()) + " Point" + (buyModifier == 1 ? "" : "s")
             GUILayout.EndHorizontal();
-            scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height((upgrades.Count + 1) * 26 + 5), GUILayout.MaxHeight(1 * Screen.height / 4));
+            scrollPos = GUILayout.BeginScrollView(scrollPos, GUILayout.Height(KCT_UIScale.Px((upgrades.Count + 1) * 26 + 5)), GUILayout.MaxHeight(1 * Screen.height / 4));
             GUILayout.BeginVertical();
             for (int i = 0; i < rates.Count; i++)
             {
@@ -1715,7 +1750,7 @@ namespace KerbalConstructionTime
                 {
                     bool canAfford = (availablePoints >= pointsDelta) && (i == 0 || deltaUpgraded <= KCT_Utilities.GetBuildRate(i - 1, type, KSC));
                     var style = canAfford ? GUI.skin.button : GetCannotAffordStyle();
-                    if (GUILayout.Button("+" + Math.Round(deltaUpgraded - rate, 3), style, GUILayout.Width(55)) && canAfford)
+                    if (GUILayout.Button("+" + Math.Round(deltaUpgraded - rate, 3), style, GUILayout.Width(KCT_UIScale.Px(55))) && canAfford)
                     {
                         if (i >= upgrades.Count)
                             upgrades.Add(pointsDelta);
@@ -1767,7 +1802,7 @@ namespace KerbalConstructionTime
 
             GUILayout.BeginVertical();
             GUILayout.BeginHorizontal();
-            GUILayout.Label(LocalCache.str_Upgrades_TotalPoints, GUILayout.Width(90)); // "Total Points:"
+            GUILayout.Label(LocalCache.str_Upgrades_TotalPoints, GUILayout.Width(KCT_UIScale.Px(90))); // "Total Points:"
             GUILayout.Label(upgrades.ToString());
             GUILayout.Label(Localizer.Format("#KCT_Upgrades_Available", availablePoints)); // "Available: " + availablePoints
             //  if (KCT_Utilities.RSSActive)
@@ -1775,17 +1810,17 @@ namespace KerbalConstructionTime
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label(LocalCache.str_Upgrades_PointsinVAB, GUILayout.Width(90)); // "Points in VAB:"
+            GUILayout.Label(LocalCache.str_Upgrades_PointsinVAB, GUILayout.Width(KCT_UIScale.Px(90))); // "Points in VAB:"
             GUILayout.Label(KCT_Utilities.SpentUpgradesFor(SpaceCenterFacility.VehicleAssemblyBuilding).ToString());
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label(LocalCache.str_Upgrades_PointsinSPH, GUILayout.Width(90)); // "Points in SPH:"
+            GUILayout.Label(LocalCache.str_Upgrades_PointsinSPH, GUILayout.Width(KCT_UIScale.Px(90))); // "Points in SPH:"
             GUILayout.Label(KCT_Utilities.SpentUpgradesFor(SpaceCenterFacility.SpaceplaneHangar).ToString());
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
-            GUILayout.Label(LocalCache.str_Upgrades_PointsinRD, GUILayout.Width(90)); // "Points in R&D:"
+            GUILayout.Label(LocalCache.str_Upgrades_PointsinRD, GUILayout.Width(KCT_UIScale.Px(90))); // "Points in R&D:"
             GUILayout.Label(KCT_Utilities.SpentUpgradesFor(SpaceCenterFacility.ResearchAndDevelopment).ToString());
             GUILayout.EndHorizontal();
 
@@ -1793,7 +1828,7 @@ namespace KerbalConstructionTime
                 KCT_GameStates.SciPointsTotal >= 0)
             {
                 GUILayout.BeginHorizontal();
-                GUILayout.Label(LocalCache.str_Upgrades_TotalScience, GUILayout.Width(90)); // "Total science:"
+                GUILayout.Label(LocalCache.str_Upgrades_TotalScience, GUILayout.Width(KCT_UIScale.Px(90))); // "Total science:"
                 GUILayout.Label(((int)KCT_GameStates.SciPointsTotal).ToString());
                 GUILayout.EndHorizontal();
             }
@@ -1931,7 +1966,7 @@ namespace KerbalConstructionTime
                     {
                         bool canAfford = (availablePoints >= researchDelta);
                         var style = canAfford ? GUI.skin.button : GetCannotAffordStyle();
-                        if (GUILayout.Button("+" + Math.Round((upResearchRate - researchRate) * 86400, 2), style, GUILayout.Width(45)) && canAfford)
+                        if (GUILayout.Button("+" + Math.Round((upResearchRate - researchRate) * 86400, 2), style, GUILayout.Width(KCT_UIScale.Px(45))) && canAfford)
                         {
                             KSC.RDUpgrades[0] += researchDelta;
                             researchRate = -13;
@@ -2058,8 +2093,8 @@ namespace KerbalConstructionTime
 
             if (GUILayout.Button(LocalCache.Btn_No)) // "No"
             {
-                centralWindowPosition.width = 150;
-                centralWindowPosition.x = (Screen.width - 150) / 2;
+                centralWindowPosition.width = KCT_UIScale.Px(150);
+                centralWindowPosition.x = (Screen.width - KCT_UIScale.Px(150)) / 2;
                 showDismantlePad = false;
                 showBuildList = true;
             }
@@ -2091,14 +2126,14 @@ namespace KerbalConstructionTime
                     lp.Rename(newName);
                 }
                 showRename = false;
-                centralWindowPosition.width = 150;
-                centralWindowPosition.x = (Screen.width - 150) / 2;
+                centralWindowPosition.width = KCT_UIScale.Px(150);
+                centralWindowPosition.x = (Screen.width - KCT_UIScale.Px(150)) / 2;
                 showBuildList = true;
             }
             if (GUILayout.Button(LocalCache.Btn_Cancel)) // "Cancel"
             {
-                centralWindowPosition.width = 150;
-                centralWindowPosition.x = (Screen.width - 150) / 2;
+                centralWindowPosition.width = KCT_UIScale.Px(150);
+                centralWindowPosition.x = (Screen.width - KCT_UIScale.Px(150)) / 2;
                 showRename = false;
                 showBuildList = true;
             }
@@ -2152,8 +2187,8 @@ namespace KerbalConstructionTime
 
                 showNewPad = false;
                 centralWindowPosition.height = 1;
-                centralWindowPosition.width = 150;
-                centralWindowPosition.x = (Screen.width - 150) / 2;
+                centralWindowPosition.width = KCT_UIScale.Px(150);
+                centralWindowPosition.x = (Screen.width - KCT_UIScale.Px(150)) / 2;
                 showBuildList = true;
 
                 if (!KCT_Utilities.CurrentGameIsCareer())
@@ -2201,8 +2236,8 @@ namespace KerbalConstructionTime
             if (GUILayout.Button(LocalCache.Btn_No)) // "No"
             {
                 centralWindowPosition.height = 1;
-                centralWindowPosition.width = 150;
-                centralWindowPosition.x = (Screen.width - 150) / 2;
+                centralWindowPosition.width = KCT_UIScale.Px(150);
+                centralWindowPosition.x = (Screen.width - KCT_UIScale.Px(150)) / 2;
                 padCosts = null;
                 padLvlOptions = null;
                 showNewPad = false;
@@ -2244,9 +2279,9 @@ namespace KerbalConstructionTime
 
         public static void DrawFirstRun(int windowID)
         {
-            if (centralWindowPosition.width != 200)
+            if (centralWindowPosition.width != KCT_UIScale.Px(200))
             {
-                centralWindowPosition.Set((Screen.width - 200) / 2, (Screen.height - 100) / 2, 200, 100);
+                centralWindowPosition.Set((Screen.width - KCT_UIScale.Px(200)) / 2, (Screen.height - KCT_UIScale.Px(100)) / 2, KCT_UIScale.Px(200), KCT_UIScale.Px(100));
             }
             GUILayout.BeginVertical();
             GUILayout.Label(LocalCache.WelcomeMsg); // "Welcome to KCT! Follow the steps below to get set up."
@@ -2255,7 +2290,7 @@ namespace KerbalConstructionTime
             {
                 //showFirstRun = false;
                 centralWindowPosition.height = 1;
-                centralWindowPosition.width = 150;
+                centralWindowPosition.width = KCT_UIScale.Px(150);
                 ShowSettings();
                 //showSettings = true;
             }
@@ -2265,7 +2300,7 @@ namespace KerbalConstructionTime
                 {
                     showFirstRun = false;
                     centralWindowPosition.height = 1;
-                    centralWindowPosition.width = 150;
+                    centralWindowPosition.width = KCT_UIScale.Px(150);
                     showUpgradeWindow = true;
                 }
             }
@@ -2275,7 +2310,7 @@ namespace KerbalConstructionTime
                 {
                     showFirstRun = false;
                     centralWindowPosition.height = 1;
-                    centralWindowPosition.width = 150;
+                    centralWindowPosition.width = KCT_UIScale.Px(150);
                 }
             }
 
@@ -2310,32 +2345,32 @@ namespace KerbalConstructionTime
 
             GUILayout.BeginHorizontal();
             GUILayout.Label( LocalCache.str_Airlaunch_DistanceFromKSC + " ", GUILayout.ExpandWidth(true)); // Distance from Space Center:
-            sKscDistance = GUILayout.TextField(sKscDistance, GUILayout.MaxWidth(70f));
-            GUILayout.Label("km", GUILayout.Width(25f));
+            sKscDistance = GUILayout.TextField(sKscDistance, GUILayout.MaxWidth(KCT_UIScale.Px(70f)));
+            GUILayout.Label("km", GUILayout.Width(KCT_UIScale.Px(25f)));
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_Airlaunch_AzimuthFromKSC + " ", GUILayout.ExpandWidth(true)); // Azimuth from Space Center:
-            sKscAzimuth = GUILayout.TextField(sKscAzimuth, GUILayout.MaxWidth(70f));
-            GUILayout.Label("°", GUILayout.Width(25f));
+            sKscAzimuth = GUILayout.TextField(sKscAzimuth, GUILayout.MaxWidth(KCT_UIScale.Px(70f)));
+            GUILayout.Label("°", GUILayout.Width(KCT_UIScale.Px(25f)));
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_Airlaunch_LaunchAzimuth + " ", GUILayout.ExpandWidth(true)); // Launch azimuth:
-            sAzimuth = GUILayout.TextField(sAzimuth, GUILayout.MaxWidth(70f));
-            GUILayout.Label("°", GUILayout.Width(25f));
+            sAzimuth = GUILayout.TextField(sAzimuth, GUILayout.MaxWidth(KCT_UIScale.Px(70f)));
+            GUILayout.Label("°", GUILayout.Width(KCT_UIScale.Px(25f)));
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_Airlaunch_AltitudeFromSL + " ", GUILayout.ExpandWidth(true)); // Altitude from SL:
-            sAltitude = GUILayout.TextField(sAltitude, GUILayout.MaxWidth(70f));
-            GUILayout.Label("m", GUILayout.Width(25f));
+            sAltitude = GUILayout.TextField(sAltitude, GUILayout.MaxWidth(KCT_UIScale.Px(70f)));
+            GUILayout.Label("m", GUILayout.Width(KCT_UIScale.Px(25f)));
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_Airlaunch_Velocity + " ", GUILayout.ExpandWidth(true)); // Velocity:
-            sVelocity = GUILayout.TextField(sVelocity, GUILayout.MaxWidth(70f));
-            GUILayout.Label("m/s", GUILayout.Width(25f));
+            sVelocity = GUILayout.TextField(sVelocity, GUILayout.MaxWidth(KCT_UIScale.Px(70f)));
+            GUILayout.Label("m/s", GUILayout.Width(KCT_UIScale.Px(25f)));
             GUILayout.EndHorizontal();
 
             if (errorMsg != null)
@@ -2393,8 +2428,8 @@ namespace KerbalConstructionTime
             }
             if (GUILayout.Button(LocalCache.Btn_Cancel)) // "Cancel"
             {
-                centralWindowPosition.width = 150;
-                centralWindowPosition.x = (Screen.width - 150) / 2;
+                centralWindowPosition.width = KCT_UIScale.Px(150);
+                centralWindowPosition.x = (Screen.width - KCT_UIScale.Px(150)) / 2;
                 showAirlaunch = false;
                 showBuildList = true;
                 errorMsg = null;

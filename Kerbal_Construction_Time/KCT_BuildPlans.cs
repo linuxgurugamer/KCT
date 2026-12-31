@@ -109,7 +109,7 @@ namespace KerbalConstructionTime
 
         private static void DrawBuildPlansWindow(int id)
         {
-            int butW = 20;
+            int butW = KCT_UIScale.Px(20);
 
             GUILayout.BeginVertical();
             if (HighLogic.LoadedSceneIsEditor)
@@ -119,7 +119,7 @@ namespace KerbalConstructionTime
                     if (EditorLogic.fetch.ship.shipName == Localizer.Format("#autoLOC_900530") || EditorLogic.fetch.ship.shipName == "") // "Untitled Space Craft"
                     {
                         
-                        if (GUILayout.Button(LocalCache.str_BuildingPlansAndConstruction_CannotAddPlan, GUILayout.Height(2 * 22))) // "Cannot Add a Plan Without a Valid Name"
+                        if (GUILayout.Button(LocalCache.str_BuildingPlansAndConstruction_CannotAddPlan, GUILayout.Height(KCT_UIScale.Px(2 * 22)))) // "Cannot Add a Plan Without a Valid Name"
                         {
                             if (EditorLogic.fetch.ship.shipName == Localizer.Format("#autoLOC_900530")) // "Untitled Space Craft"
                             {
@@ -136,7 +136,7 @@ namespace KerbalConstructionTime
                     else
                     {
                         GUILayout.BeginHorizontal();
-                        if (GUILayout.Button(LocalCache.btn_BuildingPlansAndConstruction_AddToPlans, GUILayout.Height(2 * 22))) // "Add To Building Plans"
+                        if (GUILayout.Button(LocalCache.btn_BuildingPlansAndConstruction_AddToPlans, GUILayout.Height(KCT_UIScale.Px(2 * 22)))) // "Add To Building Plans"
                         {
                             AddVesselToPlansList();
                         }
@@ -144,7 +144,7 @@ namespace KerbalConstructionTime
                         //if (!KCT_GameStates.settings.OverrideLaunchButton)
                         {
                             GUILayout.BeginHorizontal();
-                            if (GUILayout.Button(LocalCache.btn_BuildingPlansAndConstruction_Build, GUILayout.Height(2 * 22))) // "Build"
+                            if (GUILayout.Button(LocalCache.btn_BuildingPlansAndConstruction_Build, GUILayout.Height(KCT_UIScale.Px(2 * 22)))) // "Build"
                             {
                                 KCT_Utilities.AddVesselToBuildList();
                                 //SwitchCurrentPartCategory();
@@ -156,10 +156,10 @@ namespace KerbalConstructionTime
                 }
                 else
                 {
-                    GUILayout.Button(LocalCache.btn_BuildingPlansAndConstruction_NoAvailable, GUILayout.Height(2 * 22)); // "No vessel available"
+                    GUILayout.Button(LocalCache.btn_BuildingPlansAndConstruction_NoAvailable, GUILayout.Height(KCT_UIScale.Px(2 * 22))); // "No vessel available"
                 }
             }
-            GUILayout.Space(10);
+            GUILayout.Space(KCT_UIScale.Px(10));
             GUILayout.BeginHorizontal();            
             GUILayout.FlexibleSpace();
             GUILayout.Label(LocalCache.str_BuildingPlansAndConstruction_AvailableBuildingPlans); // "Available Building Plans"
@@ -191,7 +191,7 @@ namespace KerbalConstructionTime
                     //  GUILayout.Space((butW + 4) * 3);
                     GUILayout.Label(LocalCache.str_BuildList_Name); // "Name:"
                     GUILayout.EndHorizontal();
-                    buildPlanScrollPos = GUILayout.BeginScrollView(buildPlanScrollPos, GUILayout.Height(250));
+                    buildPlanScrollPos = GUILayout.BeginScrollView(buildPlanScrollPos, GUILayout.Height(KCT_UIScale.Px(250)));
 
                     if (plansList.Count == 0)
                     {
