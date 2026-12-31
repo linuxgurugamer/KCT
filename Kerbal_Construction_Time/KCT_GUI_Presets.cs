@@ -82,7 +82,7 @@ namespace KerbalConstructionTime
             GUILayout.BeginVertical();
             presetMainScroll = GUILayout.BeginScrollView(presetMainScroll);
             //Preset info section)
-            GUILayout.BeginVertical(HighLogic.Skin.textArea);
+            GUILayout.BeginVertical(KCT_UIScale.HighLogicSkin.textArea);
             GUILayout.Label(Localizer.Format("#KCT_Presets_Name", WorkingPreset.name)); // "Preset Name: " + WorkingPreset.name
             GUILayout.Label(Localizer.Format("#KCT_Presets_Description", WorkingPreset.description)); // "Description: " + WorkingPreset.description
             GUILayout.Label(Localizer.Format("#KCT_Presets_Authors", WorkingPreset.author)); // "Author(s): " + WorkingPreset.author
@@ -92,19 +92,19 @@ namespace KerbalConstructionTime
             //Features section
             GUILayout.BeginVertical();
             GUILayout.Label(LocalCache.str_Features, yellowText); // "Features"
-            GUILayout.BeginVertical(HighLogic.Skin.textArea);
-            WorkingPreset.generalSettings.Enabled= GUILayout.Toggle(WorkingPreset.generalSettings.Enabled, LocalCache.str_Enabled, HighLogic.Skin.button); // "Mod Enabled"
-            WorkingPreset.generalSettings.BuildTimes = GUILayout.Toggle(WorkingPreset.generalSettings.BuildTimes, LocalCache.str_BuildTimes, HighLogic.Skin.button); // "Build Times"
-            WorkingPreset.generalSettings.ReconditioningTimes = GUILayout.Toggle(WorkingPreset.generalSettings.ReconditioningTimes, LocalCache.str_ReconditioningTimes, HighLogic.Skin.button); // "Launchpad Reconditioning"
-            WorkingPreset.generalSettings.ReconditioningBlocksPad = GUILayout.Toggle(WorkingPreset.generalSettings.ReconditioningBlocksPad, LocalCache.str_ReconditioningBlocksPad, HighLogic.Skin.button); // "Reconditioning Blocks Pad"
-            WorkingPreset.generalSettings.TechUnlockTimes = GUILayout.Toggle(WorkingPreset.generalSettings.TechUnlockTimes, LocalCache.str_TechUnlockTimes, HighLogic.Skin.button); // "Tech Unlock Times"
-            WorkingPreset.generalSettings.KSCUpgradeTimes = GUILayout.Toggle(WorkingPreset.generalSettings.KSCUpgradeTimes, LocalCache.str_KSCUpgradeTimes, HighLogic.Skin.button); // "KSC Upgrade Times"
-            WorkingPreset.generalSettings.TechUpgrades = GUILayout.Toggle(WorkingPreset.generalSettings.TechUpgrades, LocalCache.str_TechUpgrades, HighLogic.Skin.button); // "Upgrades From Tech Tree"
-            WorkingPreset.generalSettings.SharedUpgradePool = GUILayout.Toggle(WorkingPreset.generalSettings.SharedUpgradePool, LocalCache.str_SharedUpgradePool, HighLogic.Skin.button); // "Shared Upgrade Pool (KSCSwitcher)"
+            GUILayout.BeginVertical(KCT_UIScale.HighLogicSkin.textArea);
+            WorkingPreset.generalSettings.Enabled= GUILayout.Toggle(WorkingPreset.generalSettings.Enabled, LocalCache.str_Enabled, KCT_UIScale.HighLogicSkin.button); // "Mod Enabled"
+            WorkingPreset.generalSettings.BuildTimes = GUILayout.Toggle(WorkingPreset.generalSettings.BuildTimes, LocalCache.str_BuildTimes, KCT_UIScale.HighLogicSkin.button); // "Build Times"
+            WorkingPreset.generalSettings.ReconditioningTimes = GUILayout.Toggle(WorkingPreset.generalSettings.ReconditioningTimes, LocalCache.str_ReconditioningTimes, KCT_UIScale.HighLogicSkin.button); // "Launchpad Reconditioning"
+            WorkingPreset.generalSettings.ReconditioningBlocksPad = GUILayout.Toggle(WorkingPreset.generalSettings.ReconditioningBlocksPad, LocalCache.str_ReconditioningBlocksPad, KCT_UIScale.HighLogicSkin.button); // "Reconditioning Blocks Pad"
+            WorkingPreset.generalSettings.TechUnlockTimes = GUILayout.Toggle(WorkingPreset.generalSettings.TechUnlockTimes, LocalCache.str_TechUnlockTimes, KCT_UIScale.HighLogicSkin.button); // "Tech Unlock Times"
+            WorkingPreset.generalSettings.KSCUpgradeTimes = GUILayout.Toggle(WorkingPreset.generalSettings.KSCUpgradeTimes, LocalCache.str_KSCUpgradeTimes, KCT_UIScale.HighLogicSkin.button); // "KSC Upgrade Times"
+            WorkingPreset.generalSettings.TechUpgrades = GUILayout.Toggle(WorkingPreset.generalSettings.TechUpgrades, LocalCache.str_TechUpgrades, KCT_UIScale.HighLogicSkin.button); // "Upgrades From Tech Tree"
+            WorkingPreset.generalSettings.SharedUpgradePool = GUILayout.Toggle(WorkingPreset.generalSettings.SharedUpgradePool, LocalCache.str_SharedUpgradePool, KCT_UIScale.HighLogicSkin.button); // "Shared Upgrade Pool (KSCSwitcher)"
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_StartingUpgrades); // "Starting Upgrades:"
-            WorkingPreset.generalSettings.StartingPoints = GUILayout.TextField(WorkingPreset.generalSettings.StartingPoints, GUILayout.Width(100));
+            WorkingPreset.generalSettings.StartingPoints = GUILayout.TextField(WorkingPreset.generalSettings.StartingPoints, GUILayout.Width(KCT_UIScale.Px(100)));
             GUILayout.EndHorizontal();
             GUILayout.EndVertical();
             GUILayout.EndVertical(); //end Features
@@ -112,30 +112,30 @@ namespace KerbalConstructionTime
 
             GUILayout.BeginVertical(); //Begin time settings
             GUILayout.Label(LocalCache.str_TimeSettings, yellowText); // "Time Settings"
-            GUILayout.BeginVertical(HighLogic.Skin.textArea);
+            GUILayout.BeginVertical(KCT_UIScale.HighLogicSkin.textArea);
             GUILayout.BeginHorizontal();
             GUILayout.BeginVertical();
             GUILayout.Label(LocalCache.str_OverallMultiplier); // "Overall Multiplier: "
-            double.TryParse(OMultTmp = GUILayout.TextField(OMultTmp, 10, GUILayout.Width(80)), out WorkingPreset.timeSettings.OverallMultiplier);
+            double.TryParse(OMultTmp = GUILayout.TextField(OMultTmp, 10, GUILayout.Width(KCT_UIScale.Px(80))), out WorkingPreset.timeSettings.OverallMultiplier);
             GUILayout.Label(LocalCache.str_MergingTimePercent); // "Merging Time Percent: "
-            double.TryParse(MTimePTmp = GUILayout.TextField(MTimePTmp, 10, GUILayout.Width(80)), out WorkingPreset.timeSettings.MergingTimePercent);
+            double.TryParse(MTimePTmp = GUILayout.TextField(MTimePTmp, 10, GUILayout.Width(KCT_UIScale.Px(80))), out WorkingPreset.timeSettings.MergingTimePercent);
             GUILayout.EndVertical();
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_BuildEffect); // "Build Effect: "
-            double.TryParse(BEffTmp = GUILayout.TextField(BEffTmp, 10, GUILayout.Width(80)), out WorkingPreset.timeSettings.BuildEffect);
+            double.TryParse(BEffTmp = GUILayout.TextField(BEffTmp, 10, GUILayout.Width(KCT_UIScale.Px(80))), out WorkingPreset.timeSettings.BuildEffect);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_InventoryEffect); // "Inventory Effect: "
-            double.TryParse(IEffTmp = GUILayout.TextField(IEffTmp, 10, GUILayout.Width(80)), out WorkingPreset.timeSettings.InventoryEffect);
+            double.TryParse(IEffTmp = GUILayout.TextField(IEffTmp, 10, GUILayout.Width(KCT_UIScale.Px(80))), out WorkingPreset.timeSettings.InventoryEffect);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_ReconditioningEffect); // "Reconditioning Effect: "
-            double.TryParse(ReEffTmp = GUILayout.TextField(ReEffTmp, 10, GUILayout.Width(80)), out WorkingPreset.timeSettings.ReconditioningEffect);
+            double.TryParse(ReEffTmp = GUILayout.TextField(ReEffTmp, 10, GUILayout.Width(KCT_UIScale.Px(80))), out WorkingPreset.timeSettings.ReconditioningEffect);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_MaxReconditioning); // "Max Reconditioning: "
-            double.TryParse(MaxReTmp = GUILayout.TextField(MaxReTmp, 10, GUILayout.Width(80)), out WorkingPreset.timeSettings.MaxReconditioning);
+            double.TryParse(MaxReTmp = GUILayout.TextField(MaxReTmp, 10, GUILayout.Width(KCT_UIScale.Px(80))), out WorkingPreset.timeSettings.MaxReconditioning);
             GUILayout.EndHorizontal();
             GUILayout.Label(LocalCache.str_RolloutReconditioningSplit); // "Rollout-Reconditioning Split:"
             GUILayout.BeginHorizontal();
@@ -151,7 +151,7 @@ namespace KerbalConstructionTime
             //begin formula settings
             GUILayout.BeginVertical();
             GUILayout.Label(LocalCache.str_AdvFormulaSettings, yellowText); // "Formula Settings (Advanced)"
-            GUILayout.BeginVertical(HighLogic.Skin.textArea);
+            GUILayout.BeginVertical(KCT_UIScale.HighLogicSkin.textArea);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button(LocalCache.btn_ShowFormulas)) // "Show/Hide Formulas"
             {
@@ -166,7 +166,7 @@ namespace KerbalConstructionTime
             if (showFormula)
             {
                 //show half here, half on other side? Or all in one big list
-                int textWidth = 350;
+                int textWidth = KCT_UIScale.Px(350);
                 GUILayout.BeginHorizontal();
                 GUILayout.Label("NodeFormula: ");
                 WorkingPreset.formulaSettings.NodeFormula = GUILayout.TextField(WorkingPreset.formulaSettings.NodeFormula, GUILayout.Width(textWidth));
@@ -346,10 +346,10 @@ namespace KerbalConstructionTime
 
             GUILayout.EndVertical(); //end column 2
 
-            GUILayout.BeginVertical(GUILayout.Width(100)); //Start general settings
+            GUILayout.BeginVertical(GUILayout.Width(KCT_UIScale.Px(100))); //Start general settings
             GUILayout.Label(LocalCache.str_GeneralSettings, yellowText); // "General Settings"
             GUILayout.Label(LocalCache.str_NOTE, yellowText); // "NOTE: Affects all saves!"
-            GUILayout.BeginVertical(HighLogic.Skin.textArea);
+            GUILayout.BeginVertical(KCT_UIScale.HighLogicSkin.textArea);
             GUILayout.Label(LocalCache.str_MaxTimewarp); // "Max Timewarp"
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("-", GUILayout.ExpandWidth(false)))
@@ -364,15 +364,15 @@ namespace KerbalConstructionTime
             }
             GUILayout.EndHorizontal();
 
-            forceStopWarp = GUILayout.Toggle(forceStopWarp, LocalCache.btn_AutoStopTimeWarp, HighLogic.Skin.button); // "Auto Stop TimeWarp"
-            autoAlarms = GUILayout.Toggle(autoAlarms, LocalCache.btn_AutoKACAlarms, HighLogic.Skin.button); // "Auto KAC Alarms"
-            autoStockAlarms = GUILayout.Toggle(autoStockAlarms, LocalCache.btn_AutoStockAlarms, HighLogic.Skin.button); // "Auto Stock Alarms"
-            overrideLaunchBtn = GUILayout.Toggle(overrideLaunchBtn, LocalCache.btn_OverrideLaunchButton, HighLogic.Skin.button); // "Override Launch Button"
-            disableAllMsgs = !GUILayout.Toggle(!disableAllMsgs, LocalCache.btn_UseMessageSystem, HighLogic.Skin.button); // "Use Message System"
-            debug = GUILayout.Toggle(debug, LocalCache.btn_DebugLogging, HighLogic.Skin.button); // "Debug Logging"
+            forceStopWarp = GUILayout.Toggle(forceStopWarp, LocalCache.btn_AutoStopTimeWarp, KCT_UIScale.HighLogicSkin.button); // "Auto Stop TimeWarp"
+            autoAlarms = GUILayout.Toggle(autoAlarms, LocalCache.btn_AutoKACAlarms, KCT_UIScale.HighLogicSkin.button); // "Auto KAC Alarms"
+            autoStockAlarms = GUILayout.Toggle(autoStockAlarms, LocalCache.btn_AutoStockAlarms, KCT_UIScale.HighLogicSkin.button); // "Auto Stock Alarms"
+            overrideLaunchBtn = GUILayout.Toggle(overrideLaunchBtn, LocalCache.btn_OverrideLaunchButton, KCT_UIScale.HighLogicSkin.button); // "Override Launch Button"
+            disableAllMsgs = !GUILayout.Toggle(!disableAllMsgs, LocalCache.btn_UseMessageSystem, KCT_UIScale.HighLogicSkin.button); // "Use Message System"
+            debug = GUILayout.Toggle(debug, LocalCache.btn_DebugLogging, KCT_UIScale.HighLogicSkin.button); // "Debug Logging"
 
 #if DEBUG
-            debugUpdateChecking = GUILayout.Toggle(debugUpdateChecking, "Check for Dev Updates", HighLogic.Skin.button);
+            debugUpdateChecking = GUILayout.Toggle(debugUpdateChecking, "Check for Dev Updates", KCT_UIScale.HighLogicSkin.button);
 #endif
 
             GUILayout.EndVertical();
@@ -417,22 +417,22 @@ namespace KerbalConstructionTime
             GUILayout.BeginVertical();
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_PresetName); // "Preset name:"
-            saveName = GUILayout.TextField(saveName, GUILayout.Width(100));
+            saveName = GUILayout.TextField(saveName, GUILayout.Width(KCT_UIScale.Px(100)));
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_PresetShortName); //"Preset short name:" 
-            saveShort = GUILayout.TextField(saveShort, GUILayout.Width(100));
+            saveShort = GUILayout.TextField(saveShort, GUILayout.Width(KCT_UIScale.Px(100)));
             GUILayout.EndHorizontal();
 
             GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_PresetAuthors); // "Preset author(s):"
-            saveAuthor = GUILayout.TextField(saveAuthor, GUILayout.Width(100));
+            saveAuthor = GUILayout.TextField(saveAuthor, GUILayout.Width(KCT_UIScale.Px(100)));
             GUILayout.EndHorizontal();
 
             //GUILayout.BeginHorizontal();
             GUILayout.Label(LocalCache.str_PresetDescription); // "Preset description:"
-            saveDesc = GUILayout.TextField(saveDesc, GUILayout.Width(220));
+            saveDesc = GUILayout.TextField(saveDesc, GUILayout.Width(KCT_UIScale.Px(220)));
             //GUILayout.EndHorizontal();
 
             saveCareer = GUILayout.Toggle(saveCareer, " " + LocalCache.str_saveCareer); // " Show in Career Games"
